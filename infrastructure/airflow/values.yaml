@@ -1,0 +1,54 @@
+# -----------------------------------------------------------------------------
+# AIRFLOW PLATFORM CONFIGURATION (Docker Desktop / Ubuntu)
+# -----------------------------------------------------------------------------
+
+# 1. Execution Engine: Mimicking EKS Dynamic Scaling
+executor: "KubernetesExecutor"
+
+# 2. Image Configuration
+images:
+  airflow:
+    repository: apache/airflow
+    tag: 2.10.2
+
+# 3. Persistence: The Metadata Database (Internal Postgres)
+data:
+  metadataConnection:
+    dbType: postgres
+postgresql:
+  enabled: true
+  postgresqlUsername: airflow
+  postgresqlDatabase: airflow
+  postgresqlPassword: "airflow_password"
+  persistence:
+    enabled: true
+    size: 5Gi
+
+# 4. DAG Deployment (Local Development Mode)
+dags:
+  persistence:
+    enabled: true
+    size: 1Gi
+    storageClassName: hostpath
+    accessMode: ReadWriteMany
+    extraVolumes:
+    - name: dags-data
+      hostPath:
+        path: /home/souhail/airflow-platform/dags
+    extraVolumeMounts:
+    - name: dags-data
+      mountPath: /opt/airflow/dags
+
+# 5. Airflow UI Configuration
+webserver:
+  service:
+    type: ClusterIP
+  defaultUser:
+    username: admin
+    password: admin_password
+    role: Admin
+    email: admin@example.com
+
+# 6. Resource Management
+workers:
+  enabled: false # KubernetesExecutor doesn't need permanent workers
